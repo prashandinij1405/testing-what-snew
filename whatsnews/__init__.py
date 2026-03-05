@@ -1,0 +1,1 @@
+# whatsnews CLI package
