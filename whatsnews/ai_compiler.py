@@ -26,8 +26,12 @@ DESCRIPTIONS (description:):
 - Navigation paths: use "go to" and > separator (not →)
 - Bold navigation paths: **Settings > Billing**
 - Active voice only
+- If plan-gated: end with "This feature is available only on certain Zoho Billing plans."
+- Use "and" not "&" in descriptions
+- Oxford comma in lists of 3+ items
 
-YAML FIELDS:
+YAML FIELDS (always in this exact order):
+- heading, date, description, link, class, deviceType, modules
 - date: D Month YYYY format (e.g. 3 February 2026) — no leading zero
 - class: "release-label" for standard, "milestone-label" for major launches
 - deviceType: all
@@ -36,7 +40,7 @@ YAML FIELDS:
   Revenue Recognition, Payments
 - link: use the post URL if available, else ""
 
-OUTPUT FORMAT — return ONLY a valid JSON array, no markdown, no explanation:
+OUTPUT FORMAT — return ONLY a valid JSON array, no markdown fences, no explanation:
 [
   {
     "heading": "...",
@@ -64,12 +68,11 @@ def compile_posts_to_yaml_entries(posts: list[dict]) -> list[dict]:
     if not api_key:
         raise EnvironmentError(
             "ANTHROPIC_API_KEY is not set. Please add it to your .env file.\n"
-            "See README.md → 'Getting Your Anthropic API Key' for instructions."
+            "See SETUP.md for instructions on getting your Anthropic API key."
         )
 
     client = anthropic.Anthropic(api_key=api_key)
 
-    # Format posts for the prompt
     posts_text = ""
     for i, post in enumerate(posts, 1):
         posts_text += f"""
@@ -106,5 +109,5 @@ Content:
         raw = raw.strip()
 
     entries = json.loads(raw)
-    print(f"   Claude generated {len(entries)} What's New entries.")
+    print(f"   ✅ Claude generated {len(entries)} What's New entries.")
     return entries
